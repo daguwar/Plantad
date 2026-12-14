@@ -1,4 +1,4 @@
-# Planted
+# Plantad
 
 An Android app that reminds you to water your household plants. Watering schedules
 adapt automatically to the **current season** and the **window direction** of each

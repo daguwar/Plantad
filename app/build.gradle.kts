@@ -15,11 +15,11 @@ val localProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.daguwar.planted"
+    namespace = "com.daguwar.plantad"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.daguwar.planted"
+        applicationId = "com.daguwar.plantad"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
