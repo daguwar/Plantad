@@ -96,7 +96,7 @@ class OneDriveBackupProvider(
         }
     }
 
-    private suspend fun graphClient(activity: Activity): GraphServiceClient {
+    private suspend fun graphClient(activity: Activity): GraphServiceClient<*> {
         val token = accessToken(activity)
         return GraphServiceClient.Builder
             .authenticationProvider { request ->
