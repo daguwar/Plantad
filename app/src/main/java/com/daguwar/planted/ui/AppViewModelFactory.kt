@@ -25,7 +25,7 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(AddEditPlantViewModel::class.java) ->
                 AddEditPlantViewModel(app.plantRepository, savedHandle) as T
             modelClass.isAssignableFrom(BackupViewModel::class.java) ->
-                BackupViewModel(app.backupRepository) as T
+                BackupViewModel(app.backupRepository, app.cloudBackupManager) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }
     }

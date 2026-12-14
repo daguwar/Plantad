@@ -39,13 +39,35 @@ from an online plant database (cached locally afterwards).
 
 ## Data & backup
 
-All data is stored locally in a Room database. Use **Backup → Export backup (JSON)**
-to get an open-format JSON file containing all plants, which you can send to any
-cloud drive via the share sheet. **Import backup (JSON)** restores plants from such
-a file.
+All data is stored locally in a Room database in an open, exportable format.
+
+- **Cloud backup (Google Drive / OneDrive):** on the Backup screen, sign in with the
+  provider and use **Upload** / **Restore**. Backups are stored as JSON files in the
+  app-private cloud folder (`appDataFolder` on Drive, the app root folder on OneDrive).
+- **Share sheet:** **Export backup (JSON share sheet)** lets you send the same JSON
+  file to any app (Drive, OneDrive, email, ...). **Import backup (JSON file)**
+  restores plants from such a file.
+
+### Cloud setup
+
+Both providers need a one-time app registration; the IDs are kept out of git in
+`local.properties`:
+
+```
+PERENUAL_API_KEY=...            # care-instruction lookup (existing)
+GOOGLE_OAUTH_CLIENT_ID=...      # Google Cloud Console: OAuth 2.0 "Web application" client ID
+```
+
+- **Google Drive:** create a project in [Google Cloud Console](https://console.cloud.google.com),
+  enable the Drive API, and create an OAuth 2.0 client ID of type *Web application*.
+- **OneDrive:** register an app in the [Azure Portal](https://portal.azure.com)
+  (Microsoft Entra ID → App registrations), add a mobile redirect URI of the form
+  `msauth://com.daguwar.planted/<signature-hash>` (get the hash from
+  `./gradlew signingReport`), then put the application (client) ID and redirect URI
+  into `app/src/main/res/raw/msal_config.json` and the matching `android:path` in
+  `AndroidManifest.xml`.
 
 ## Roadmap
 
 - iOS version
-- Cloud backup via official Google Drive / OneDrive SDKs
 - Photo per plant

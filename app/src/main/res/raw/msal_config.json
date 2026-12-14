@@ -1,0 +1,12 @@
+{
+  "client_id": "YOUR_ONEDRIVE_CLIENT_ID",
+  "redirect_uri": "msauth://com.daguwar.planted/YOUR_SIGNATURE_HASH",
+  "authorities": [
+    {
+      "type": "AAD",
+      "audience": {
+        "type": "AzureADandPersonalMicrosoftAccount"
+      }
+    }
+  ]
+}
