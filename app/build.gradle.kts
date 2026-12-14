@@ -78,7 +78,6 @@ dependencies {
     implementation(libs.msal) {
         exclude(group = "io.opentelemetry", module = "opentelemetry-bom")
     }
-    implementation(libs.microsoft.graph)
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
