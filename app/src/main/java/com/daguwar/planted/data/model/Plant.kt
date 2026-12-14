@@ -14,5 +14,6 @@ data class Plant(
     val lastWatered: Long,
     val repotIntervalMonths: Int,
     val lastRepotted: Long,
-    val careNote: String = ""
+    val careNote: String = "",
+    val photoFileName: String? = null
 )

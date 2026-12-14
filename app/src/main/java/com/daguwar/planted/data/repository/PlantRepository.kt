@@ -18,6 +18,12 @@ class PlantRepository(
 
     suspend fun getPlant(id: Long): Plant? = plantDao.getById(id)
 
+    suspend fun getAllPlants(): List<Plant> = plantDao.getAll()
+
+    suspend fun setPhotoFileName(id: Long, fileName: String) {
+        plantDao.getById(id)?.let { plantDao.update(it.copy(photoFileName = fileName)) }
+    }
+
     suspend fun addPlant(plant: Plant): Long = plantDao.insert(plant)
 
     suspend fun updatePlant(plant: Plant) = plantDao.update(plant)

@@ -21,7 +21,7 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(PlantListViewModel::class.java) ->
                 PlantListViewModel(app.plantRepository) as T
             modelClass.isAssignableFrom(PlantDetailViewModel::class.java) ->
-                PlantDetailViewModel(app.plantRepository, savedHandle) as T
+                PlantDetailViewModel(app.plantRepository, savedHandle, app.photoStore) as T
             modelClass.isAssignableFrom(AddEditPlantViewModel::class.java) ->
                 AddEditPlantViewModel(app.plantRepository, savedHandle) as T
             modelClass.isAssignableFrom(BackupViewModel::class.java) ->

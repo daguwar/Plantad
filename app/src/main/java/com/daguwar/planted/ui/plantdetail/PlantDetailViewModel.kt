@@ -1,10 +1,12 @@
 package com.daguwar.planted.ui.plantdetail
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daguwar.planted.data.model.CareInfo
 import com.daguwar.planted.data.model.Plant
+import com.daguwar.planted.data.photo.PhotoStore
 import com.daguwar.planted.data.repository.PlantRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,7 +16,8 @@ import kotlinx.coroutines.launch
 
 class PlantDetailViewModel(
     private val repository: PlantRepository,
-    handle: SavedStateHandle
+    handle: SavedStateHandle,
+    private val photoStore: PhotoStore
 ) : ViewModel() {
 
     private val plantId: Long = handle.get<Long>("plantId") ?: 0L
@@ -46,9 +49,28 @@ class PlantDetailViewModel(
         }
     }
 
+    fun onPhotoCaptured(uri: Uri) {
+        viewModelScope.launch {
+            val current = plant.value ?: return@launch
+            val fileName = photoStore.saveCapturedPhoto(current.id, uri) ?: return@launch
+            repository.updatePlant(current.copy(photoFileName = fileName))
+        }
+    }
+
+    fun removePhoto() {
+        viewModelScope.launch {
+            val current = plant.value ?: return@launch
+            photoStore.deletePhoto(current.photoFileName)
+            repository.updatePlant(current.copy(photoFileName = null))
+        }
+    }
+
     fun delete(onDeleted: () -> Unit) {
         viewModelScope.launch {
-            plant.value?.let { repository.deletePlant(it) }
+            plant.value?.let {
+                photoStore.deletePhoto(it.photoFileName)
+                repository.deletePlant(it)
+            }
             onDeleted()
         }
     }
