@@ -2,20 +2,17 @@ package com.daguwar.planted.data.cloud
 
 import android.app.Activity
 import com.daguwar.planted.R
-import com.google.android.gms.tasks.Tasks
-import com.microsoft.graph.serviceclient.GraphServiceClient
+import com.microsoft.graph.requests.GraphServiceClient
 import com.microsoft.identity.client.AuthenticationCallback
 import com.microsoft.identity.client.IAccount
 import com.microsoft.identity.client.IAuthenticationResult
-import com.microsoft.identity.client.IPublicClientApplication
+import com.microsoft.identity.client.ISingleAccountPublicClientApplication
 import com.microsoft.identity.client.PublicClientApplication
-import com.microsoft.identity.client.exception.MsalClientException
+import com.microsoft.identity.client.SilentAuthenticationCallback
 import com.microsoft.identity.client.exception.MsalException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayInputStream
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -25,74 +22,77 @@ class OneDriveBackupProvider(
 
     override val type = CloudProviderType.ONEDRIVE
 
-    private var pca: IPublicClientApplication? = null
+    private var app: ISingleAccountPublicClientApplication? = null
 
-    private fun pca(activity: Activity): IPublicClientApplication {
-        if (pca == null) {
-            pca = PublicClientApplication.create(activity.applicationContext, R.raw.msal_config)
+    private fun app(activity: Activity): ISingleAccountPublicClientApplication {
+        if (app == null) {
+            app = PublicClientApplication.createSingleAccountPublicClientApplication(
+                activity.applicationContext,
+                R.raw.msal_config
+            )
         }
-        return pca!!
+        return app!!
     }
 
-    private suspend fun account(activity: Activity): IAccount? = withContext(Dispatchers.IO) {
-        val client = pca(activity)
-        val accounts = Tasks.await(client.getAccounts())
-        if (accounts.isNotEmpty()) return@withContext accounts.first()
-        suspendCancellableCoroutine { cont ->
-            client.acquireToken(activity, arrayOf(SCOPE), object : AuthenticationCallback {
-                override fun onSuccess(result: IAuthenticationResult) {
-                    cont.resume(result.account)
-                }
-
-                override fun onError(exception: MsalException) {
-                    cont.resumeWithException(exception)
-                }
-
-                override fun onCancel() {
-                    cont.resumeWithException(MsalClientException("cancelled", "Sign-in cancelled"))
-                }
-            })
-        }
+    private suspend fun currentAccount(activity: Activity): IAccount? = withContext(Dispatchers.IO) {
+        app(activity).getCurrentAccount()?.currentAccount
     }
 
     override fun isSignedIn(): Boolean = try {
-        runBlocking { Tasks.await(pca(activityProvider()).getAccounts()).isNotEmpty() }
+        currentAccountBlocking()
     } catch (e: Exception) {
         false
     }
 
-    override suspend fun signIn(activity: Activity): Boolean = try {
-        account(activity) != null
-    } catch (e: Exception) {
-        false
+    private fun currentAccountBlocking(): Boolean {
+        val activity = activityProvider()
+        val app = app(activity)
+        return app.getCurrentAccount()?.currentAccount != null
+    }
+
+    override suspend fun signIn(activity: Activity): Boolean {
+        if (currentAccount(activity) != null) return true
+        return withContext(Dispatchers.IO) {
+            suspendCancellableCoroutine { cont ->
+                app(activity).acquireToken(activity, arrayOf(SCOPE), object : AuthenticationCallback {
+                    override fun onSuccess(result: IAuthenticationResult) {
+                        cont.resume(result.account != null)
+                    }
+
+                    override fun onError(exception: MsalException) {
+                        cont.resumeWithException(exception)
+                    }
+
+                    override fun onCancel() {
+                        cont.resume(false)
+                    }
+                })
+            }
+        }
     }
 
     override fun signOut() {
         val activity = activityProvider()
-        runBlocking {
-            val client = pca(activity)
-            val account = Tasks.await(client.getAccounts()).firstOrNull() ?: return@runBlocking
-            Tasks.await(client.removeAccount(account))
-        }
+        app(activity).signOut()
     }
 
     private suspend fun accessToken(activity: Activity): String {
-        val client = pca(activity)
-        val acc = account(activity) ?: throw IllegalStateException("Not signed in to OneDrive")
-        return suspendCancellableCoroutine { cont ->
-            client.acquireTokenSilentAsync(arrayOf(SCOPE), acc, object : AuthenticationCallback {
-                override fun onSuccess(result: IAuthenticationResult) {
-                    cont.resume(result.accessToken)
-                }
+        return withContext(Dispatchers.IO) {
+            suspendCancellableCoroutine { cont ->
+                app(activity).acquireTokenSilentAsync(
+                    arrayOf(SCOPE),
+                    AUTHORITY,
+                    object : SilentAuthenticationCallback {
+                        override fun onSuccess(result: IAuthenticationResult) {
+                            cont.resume(result.accessToken)
+                        }
 
-                override fun onError(exception: MsalException) {
-                    cont.resumeWithException(exception)
-                }
-
-                override fun onCancel() {
-                    cont.resumeWithException(MsalClientException("cancelled", "Token acquisition cancelled"))
-                }
-            })
+                        override fun onError(exception: MsalException) {
+                            cont.resumeWithException(exception)
+                        }
+                    }
+                )
+            }
         }
     }
 
@@ -112,7 +112,8 @@ class OneDriveBackupProvider(
                 .itemWithPath(fileName)
                 .content()
                 .buildRequest()
-                .put(ByteArrayInputStream(content))
+                .putAsync(content)
+                .get()
         }
     }
 
@@ -137,5 +138,6 @@ class OneDriveBackupProvider(
 
     companion object {
         const val SCOPE = "Files.ReadWrite"
+        const val AUTHORITY = "https://login.microsoftonline.com/common"
     }
 }
