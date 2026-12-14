@@ -4,20 +4,21 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.Scope
 import com.google.api.client.extensions.android.http.AndroidHttp
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
+import com.google.api.client.http.InputStreamContent
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
 import com.google.api.services.drive.DriveScopes
-import com.google.api.client.http.InputStreamContent
+import com.google.api.services.drive.model.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
+import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 
 class GoogleDriveBackupProvider(
@@ -27,7 +28,7 @@ class GoogleDriveBackupProvider(
 
     override val type = CloudProviderType.GOOGLE_DRIVE
 
-    private var pendingSignIn: kotlin.coroutines.Continuation<GoogleSignInAccount?>? = null
+    private var pendingSignIn: Continuation<Boolean>? = null
 
     private val signInClient: GoogleSignInClient by lazy {
         val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -43,15 +44,9 @@ class GoogleDriveBackupProvider(
         GoogleSignIn.getLastSignedInAccount(context) != null
 
     override suspend fun signIn(activity: Activity): Boolean {
-        val account = GoogleSignIn.getLastSignedInAccount(context)
-        if (account != null) return true
+        if (GoogleSignIn.getLastSignedInAccount(context) != null) return true
         return suspendCancellableCoroutine { cont ->
-            pendingSignIn = object : kotlin.coroutines.Continuation<GoogleSignInAccount?> {
-                override val context = cont.context
-                override fun resumeWith(result: Result<GoogleSignInAccount?>) {
-                    cont.resumeWith(Result.success(result.getOrNull()))
-                }
-            }
+            pendingSignIn = cont
             @Suppress("DEPRECATION")
             activity.startActivityForResult(
                 signInClient.signInIntent,
@@ -61,15 +56,15 @@ class GoogleDriveBackupProvider(
     }
 
     fun completeSignIn(data: Intent?): Boolean {
-        val task = GoogleSignIn.getSignedInAccountFromIntent(data)
         val account = try {
-            task.result
+            GoogleSignIn.getSignedInAccountFromIntent(data).result
         } catch (e: Exception) {
             null
         }
-        pendingSignIn?.resume(account)
+        val ok = account != null
+        pendingSignIn?.resume(ok)
         pendingSignIn = null
-        return account != null
+        return ok
     }
 
     override fun signOut() {
@@ -92,7 +87,7 @@ class GoogleDriveBackupProvider(
     override suspend fun uploadBackup(fileName: String, content: ByteArray) {
         withContext(Dispatchers.IO) {
             val drive = driveService()
-            val metadata = com.google.api.services.drive.model.File().apply {
+            val metadata = File().apply {
                 name = fileName
                 parents = listOf("appDataFolder")
             }

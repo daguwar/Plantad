@@ -74,6 +74,7 @@ dependencies {
     implementation(libs.play.services.auth)
     implementation(libs.google.api.client.android)
     implementation(libs.google.api.services.drive)
+    implementation(libs.google.http.client.android)
     implementation(libs.msal)
     implementation(libs.microsoft.graph)
     testImplementation(libs.junit)
