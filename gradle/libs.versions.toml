@@ -12,11 +12,11 @@ workRuntime = "2.10.0"
 coroutines = "1.9.0"
 junit = "4.13.2"
 playServicesAuth = "21.3.0"
-googleApiClientAndroid = "2.7.0"
+googleApiClientAndroid = "2.6.0"
 googleApiServicesDrive = "v3-rev20240914-2.0.0"
-googleHttpClientAndroid = "1.45.3"
+googleHttpClientAndroid = "1.43.3"
 msal = "5.8.0"
-microsoftGraph = "5.85.0"
+microsoftGraph = "5.66.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
