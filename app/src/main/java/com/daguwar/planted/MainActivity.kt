@@ -30,7 +30,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as PlantedApp).currentActivity = this
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -47,23 +46,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        (application as PlantedApp).currentActivity = this
-    }
-
-    override fun onDestroy() {
-        if ((application as PlantedApp).currentActivity == this) {
-            (application as PlantedApp).currentActivity = null
-        }
-        super.onDestroy()
-    }
-
-    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        (application as PlantedApp).handleActivityResult(requestCode, data)
-    }
 }
 
 @Composable

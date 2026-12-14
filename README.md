@@ -39,33 +39,15 @@ from an online plant database (cached locally afterwards).
 
 ## Data & backup
 
-All data is stored locally in a Room database in an open, exportable format.
+All data is stored locally in a Room database in an open, exportable JSON format.
 
-- **Cloud backup (Google Drive / OneDrive):** on the Backup screen, sign in with the
-  provider and use **Upload** / **Restore**. Backups are stored as JSON files in the
-  app-private cloud folder (`appDataFolder` on Drive, the app root folder on OneDrive).
-- **Share sheet:** **Export backup (JSON share sheet)** lets you send the same JSON
-  file to any app (Drive, OneDrive, email, ...). **Import backup (JSON file)**
-  restores plants from such a file.
-
-### Cloud setup
-
-Both providers need a one-time app registration; the IDs are kept out of git in
-`local.properties`:
-
-```
-PERENUAL_API_KEY=...            # care-instruction lookup (existing)
-GOOGLE_OAUTH_CLIENT_ID=...      # Google Cloud Console: OAuth 2.0 "Web application" client ID
-```
-
-- **Google Drive:** create a project in [Google Cloud Console](https://console.cloud.google.com),
-  enable the Drive API, and create an OAuth 2.0 client ID of type *Web application*.
-- **OneDrive:** register an app in the [Azure Portal](https://portal.azure.com)
-  (Microsoft Entra ID → App registrations), add a mobile redirect URI of the form
-  `msauth://com.daguwar.planted/<signature-hash>` (get the hash from
-  `./gradlew signingReport`), then put the application (client) ID and redirect URI
-  into `app/src/main/res/raw/msal_config.json` and the matching `android:path` in
-  `AndroidManifest.xml`.
+- **Folder backup (recommended):** on the Backup screen, choose a folder once via the
+  system document picker — it can be a folder inside Google Drive, OneDrive, Dropbox,
+  or local storage. The app remembers the folder and saves timestamped JSON backups
+  there; **Restore latest** reloads the most recent backup from that folder. No
+  sign-in or app registration needed; the cloud provider's own app handles syncing.
+- **Share sheet:** **Export backup (share sheet)** sends the JSON file to any app.
+  **Import backup (pick file)** restores plants from a chosen file.
 
 ## Roadmap
 
