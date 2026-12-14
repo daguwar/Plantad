@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Planted"
+rootProject.name = "Plantad"
 include(":app")
