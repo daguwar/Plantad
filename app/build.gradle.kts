@@ -75,7 +75,9 @@ dependencies {
     implementation(libs.google.api.client.android)
     implementation(libs.google.api.services.drive)
     implementation(libs.google.http.client.android)
-    implementation(libs.msal)
+    implementation(libs.msal) {
+        exclude(group = "io.opentelemetry", module = "opentelemetry-bom")
+    }
     implementation(libs.microsoft.graph)
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
