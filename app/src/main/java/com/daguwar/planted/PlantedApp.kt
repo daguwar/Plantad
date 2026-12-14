@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import com.daguwar.planted.data.care.PlantCareFetcher
 import com.daguwar.planted.data.local.AppDatabase
 import com.daguwar.planted.data.repository.BackupRepository
+import com.daguwar.planted.data.repository.SafBackupRepository
 import com.daguwar.planted.data.repository.PlantRepository
 import com.daguwar.planted.worker.WateringReminderWorker
 import java.util.concurrent.TimeUnit
@@ -27,6 +28,10 @@ class PlantedApp : Application() {
 
     val backupRepository: BackupRepository by lazy {
         BackupRepository(this, database.plantDao(), database.careInfoDao())
+    }
+
+    val safBackupRepository: SafBackupRepository by lazy {
+        SafBackupRepository(this, backupRepository)
     }
 
     override fun onCreate() {

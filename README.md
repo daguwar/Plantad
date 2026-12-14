@@ -39,13 +39,17 @@ from an online plant database (cached locally afterwards).
 
 ## Data & backup
 
-All data is stored locally in a Room database. Use **Backup → Export backup (JSON)**
-to get an open-format JSON file containing all plants, which you can send to any
-cloud drive via the share sheet. **Import backup (JSON)** restores plants from such
-a file.
+All data is stored locally in a Room database in an open, exportable JSON format.
+
+- **Folder backup (recommended):** on the Backup screen, choose a folder once via the
+  system document picker — it can be a folder inside Google Drive, OneDrive, Dropbox,
+  or local storage. The app remembers the folder and saves timestamped JSON backups
+  there; **Restore latest** reloads the most recent backup from that folder. No
+  sign-in or app registration needed; the cloud provider's own app handles syncing.
+- **Share sheet:** **Export backup (share sheet)** sends the JSON file to any app.
+  **Import backup (pick file)** restores plants from a chosen file.
 
 ## Roadmap
 
 - iOS version
-- Cloud backup via official Google Drive / OneDrive SDKs
 - Photo per plant
