@@ -12,7 +12,6 @@ import com.daguwar.planted.data.photo.PhotoStore
 import com.daguwar.planted.data.repository.BackupRepository
 import com.daguwar.planted.data.repository.PlantRepository
 import com.daguwar.planted.data.repository.SafBackupRepository
-import com.daguwar.planted.data.repository.PlantRepository
 import com.daguwar.planted.worker.WateringReminderWorker
 import java.util.concurrent.TimeUnit
 
