@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Planted</string>
+    <string name="channel_watering_name">Watering reminders</string>
+    <string name="channel_watering_description">Reminds you when your plants need water</string>
+</resources>
