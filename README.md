@@ -14,8 +14,11 @@ from an online plant database (cached locally afterwards).
 - Care instructions fetched from the [Perenual](https://perenual.com) plant API and
   cached in the local database
 - Daily background check (WorkManager) with a notification when plants are due
-- Local-first storage (Room/SQLite); backup/import as an open **JSON** file via the
-  Android share sheet (send it to Google Drive, OneDrive, etc.)
+- Local-first storage (Room/SQLite); backup/import as an open **JSON** file via a
+  user-chosen folder (Storage Access Framework) or the share sheet
+- Camera photo per plant with retake; photos are downscaled to max 1080 px JPEG
+  (screen display only) and stored in app-private storage; folder backups include
+  the photos in a `photos/` subfolder
 
 ## Tech stack
 
@@ -52,4 +55,3 @@ All data is stored locally in a Room database in an open, exportable JSON format
 ## Roadmap
 
 - iOS version
-- Photo per plant

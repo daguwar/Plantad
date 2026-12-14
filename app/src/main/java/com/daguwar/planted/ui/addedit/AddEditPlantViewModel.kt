@@ -98,7 +98,9 @@ class AddEditPlantViewModel(
         if (current.name.isBlank()) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            val existing = plantId?.let { repository.getPlant(it) }
             val plant = current.toPlant(id = plantId ?: 0L)
+                .copy(photoFileName = existing?.photoFileName)
             if (plantId == null) {
                 repository.addPlant(plant)
             } else {

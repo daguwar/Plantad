@@ -6,7 +6,7 @@ import androidx.room.TypeConverters
 import com.daguwar.planted.data.model.CareInfo
 import com.daguwar.planted.data.model.Plant
 
-@Database(entities = [Plant::class, CareInfo::class], version = 1, exportSchema = false)
+@Database(entities = [Plant::class, CareInfo::class], version = 2, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun plantDao(): PlantDao

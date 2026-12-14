@@ -37,6 +37,7 @@ class BackupRepository(
                     .put("repotIntervalMonths", plant.repotIntervalMonths)
                     .put("lastRepotted", plant.lastRepotted)
                     .put("careNote", plant.careNote)
+                    .put("photoFileName", plant.photoFileName ?: JSONObject.NULL)
             )
         }
         val root = JSONObject()
@@ -64,12 +65,12 @@ class BackupRepository(
         }
     }
 
-    suspend fun importJson(uri: Uri): Int = withContext(Dispatchers.IO) {
+    suspend fun importJson(uri: Uri): List<Pair<String, Long>> = withContext(Dispatchers.IO) {
         val text = context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
-            ?: return@withContext 0
+            ?: return@withContext emptyList()
         val root = JSONObject(text)
-        val plantsArray = root.optJSONArray("plants") ?: return@withContext 0
-        var count = 0
+        val plantsArray = root.optJSONArray("plants") ?: return@withContext emptyList()
+        val imported = mutableListOf<Pair<String, Long>>()
         for (i in 0 until plantsArray.length()) {
             val obj = plantsArray.getJSONObject(i)
             val plant = Plant(
@@ -83,9 +84,9 @@ class BackupRepository(
                 lastRepotted = obj.optLong("lastRepotted", System.currentTimeMillis()),
                 careNote = obj.optString("careNote", "")
             )
-            plantDao.insert(plant)
-            count++
+            val newId = plantDao.insert(plant)
+            imported += plant.name to newId
         }
-        count
+        imported
     }
 }

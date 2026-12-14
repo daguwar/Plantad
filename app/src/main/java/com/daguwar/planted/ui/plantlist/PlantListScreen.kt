@@ -1,5 +1,7 @@
 package com.daguwar.planted.ui.plantlist
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,8 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
@@ -104,6 +111,12 @@ fun PlantListScreen(
 
 @Composable
 private fun PlantCard(plant: Plant, today: LocalDate, onClick: () -> Unit) {
+    val app = LocalContext.current.applicationContext as PlantedApp
+    val bitmap by produceState<Bitmap?>(null, plant.photoFileName) {
+        if (plant.photoFileName != null) {
+            value = app.photoStore.loadBitmap(plant.photoFileName!!)
+        }
+    }
     val wateringDue = WateringSchedule.isWateringDue(plant, today)
     val daysUntil = WateringSchedule.daysUntilWateringDue(plant, today)
     val repotDue = WateringSchedule.isRepotDue(plant, today)
@@ -121,8 +134,24 @@ private fun PlantCard(plant: Plant, today: LocalDate, onClick: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    bitmap?.let {
+                        Image(
+                            bitmap = it.asImageBitmap(),
+                            contentDescription = "Photo of ${plant.name}",
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    }
+                    Text(plant.name, style = MaterialTheme.typography.titleMedium)
+                }
                 Text(plant.name, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = if (wateringDue) "Water today" else "Next: $nextWatering",

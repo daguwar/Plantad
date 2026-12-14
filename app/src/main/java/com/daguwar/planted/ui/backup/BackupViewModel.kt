@@ -68,13 +68,8 @@ class BackupViewModel(
     fun restoreLatestFromFolder() {
         viewModelScope.launch {
             _busy.value = true
-            val latest = safBackupRepository.listBackups().firstOrNull()
+            _message.value = safBackupRepository.restoreLatest()
             _busy.value = false
-            if (latest == null) {
-                _message.value = "No backup found in the chosen folder."
-            } else {
-                import(latest.second)
-            }
         }
     }
 
@@ -91,8 +86,8 @@ class BackupViewModel(
 
     fun import(uri: Uri) {
         viewModelScope.launch {
-            val count = backupRepository.importJson(uri)
-            _message.value = if (count > 0) "Imported $count plant(s)." else "No plants found in file."
+            val imported = backupRepository.importJson(uri)
+            _message.value = if (imported.isNotEmpty()) "Imported ${imported.size} plant(s)." else "No plants found in file."
         }
     }
 
