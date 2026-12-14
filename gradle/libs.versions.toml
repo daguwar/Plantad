@@ -15,8 +15,8 @@ playServicesAuth = "21.3.0"
 googleApiClientAndroid = "2.6.0"
 googleApiServicesDrive = "v3-rev20240914-2.0.0"
 googleHttpClientAndroid = "1.43.3"
-msal = "5.8.0"
-microsoftGraph = "5.66.0"
+msal = "4.10.0"
+microsoftGraph = "5.80.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

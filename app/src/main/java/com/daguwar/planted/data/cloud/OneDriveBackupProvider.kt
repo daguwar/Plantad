@@ -2,9 +2,8 @@ package com.daguwar.planted.data.cloud
 
 import android.app.Activity
 import com.daguwar.planted.R
+import com.google.android.gms.tasks.Tasks
 import com.microsoft.graph.serviceclient.GraphServiceClient
-import com.microsoft.identity.client.AcquireTokenParameters
-import com.microsoft.identity.client.AcquireTokenSilentParameters
 import com.microsoft.identity.client.AuthenticationCallback
 import com.microsoft.identity.client.IAccount
 import com.microsoft.identity.client.IAuthenticationResult
@@ -37,32 +36,27 @@ class OneDriveBackupProvider(
 
     private suspend fun account(activity: Activity): IAccount? = withContext(Dispatchers.IO) {
         val client = pca(activity)
-        val accounts = client.getAccounts()
+        val accounts = Tasks.await(client.getAccounts())
         if (accounts.isNotEmpty()) return@withContext accounts.first()
         suspendCancellableCoroutine { cont ->
-            val params = AcquireTokenParameters.Builder()
-                .startAuthorizationFromActivity(activity)
-                .withScopes(listOf(SCOPE))
-                .withCallback(object : AuthenticationCallback {
-                    override fun onSuccess(result: IAuthenticationResult) {
-                        cont.resume(result.account)
-                    }
+            client.acquireToken(activity, arrayOf(SCOPE), object : AuthenticationCallback {
+                override fun onSuccess(result: IAuthenticationResult) {
+                    cont.resume(result.account)
+                }
 
-                    override fun onError(exception: MsalException) {
-                        cont.resumeWithException(exception)
-                    }
+                override fun onError(exception: MsalException) {
+                    cont.resumeWithException(exception)
+                }
 
-                    override fun onCancel() {
-                        cont.resumeWithException(MsalClientException("cancelled", "Sign-in cancelled"))
-                    }
-                })
-                .build()
-            client.acquireToken(params)
+                override fun onCancel() {
+                    cont.resumeWithException(MsalClientException("cancelled", "Sign-in cancelled"))
+                }
+            })
         }
     }
 
     override fun isSignedIn(): Boolean = try {
-        runBlocking { pca(activityProvider()).getAccounts().isNotEmpty() }
+        runBlocking { Tasks.await(pca(activityProvider()).getAccounts()).isNotEmpty() }
     } catch (e: Exception) {
         false
     }
@@ -77,38 +71,36 @@ class OneDriveBackupProvider(
         val activity = activityProvider()
         runBlocking {
             val client = pca(activity)
-            val account = client.getAccounts().firstOrNull() ?: return@runBlocking
-            client.removeAccount(account)
+            val account = Tasks.await(client.getAccounts()).firstOrNull() ?: return@runBlocking
+            Tasks.await(client.removeAccount(account))
+        }
+    }
+
+    private suspend fun accessToken(activity: Activity): String {
+        val client = pca(activity)
+        val acc = account(activity) ?: throw IllegalStateException("Not signed in to OneDrive")
+        return suspendCancellableCoroutine { cont ->
+            client.acquireTokenSilentAsync(arrayOf(SCOPE), acc, object : AuthenticationCallback {
+                override fun onSuccess(result: IAuthenticationResult) {
+                    cont.resume(result.accessToken)
+                }
+
+                override fun onError(exception: MsalException) {
+                    cont.resumeWithException(exception)
+                }
+
+                override fun onCancel() {
+                    cont.resumeWithException(MsalClientException("cancelled", "Token acquisition cancelled"))
+                }
+            })
         }
     }
 
     private suspend fun graphClient(activity: Activity): GraphServiceClient {
-        val client = pca(activity)
-        val acc = account(activity) ?: throw IllegalStateException("Not signed in to OneDrive")
-        val result = suspendCancellableCoroutine<IAuthenticationResult> { cont ->
-            val params = AcquireTokenSilentParameters.Builder()
-                .fromAccount(acc)
-                .withScopes(listOf(SCOPE))
-                .forceRefresh(false)
-                .withCallback(object : AuthenticationCallback {
-                    override fun onSuccess(authResult: IAuthenticationResult) {
-                        cont.resume(authResult)
-                    }
-
-                    override fun onError(exception: MsalException) {
-                        cont.resumeWithException(exception)
-                    }
-
-                    override fun onCancel() {
-                        cont.resumeWithException(MsalClientException("cancelled", "Token acquisition cancelled"))
-                    }
-                })
-                .build()
-            client.acquireTokenSilentAsync(params)
-        }
+        val token = accessToken(activity)
         return GraphServiceClient.Builder
             .authenticationProvider { request ->
-                request.headers.add("Authorization", "Bearer ${result.accessToken}")
+                request.headers.add("Authorization", "Bearer $token")
             }
             .buildClient()
     }
