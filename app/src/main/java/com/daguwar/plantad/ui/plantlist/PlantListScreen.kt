@@ -152,7 +152,6 @@ private fun PlantCard(plant: Plant, today: LocalDate, onClick: () -> Unit) {
                     }
                     Text(plant.name, style = MaterialTheme.typography.titleMedium)
                 }
-                Text(plant.name, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = if (wateringDue) "Water today" else "Next: $nextWatering",
                     style = MaterialTheme.typography.bodyMedium,
