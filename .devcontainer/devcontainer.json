@@ -1,0 +1,29 @@
+{
+  "name": "Plantad (Android)",
+  "image": "mcr.microsoft.com/devcontainers/java:17-bookworm",
+  "containerEnv": {
+    "ANDROID_HOME": "/home/vscode/android-sdk",
+    "ANDROID_SDK_ROOT": "/home/vscode/android-sdk"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "installOhMyZsh": false,
+      "upgradePackages": false
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-gradle",
+        "vscjava.vscode-java-pack",
+        "Kotlin.kotlin"
+      ]
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "mounts": [
+    "source=plantad-gradle-cache,target=/home/vscode/.gradle,type=volume"
+  ],
+  "remoteUser": "vscode"
+}
