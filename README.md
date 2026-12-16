@@ -55,3 +55,10 @@ All data is stored locally in a Room database in an open, exportable JSON format
 ## Roadmap
 
 - iOS version
+
+## Testing
+
+- Unit tests (JVM): `./gradlew testDebugUnitTest`
+- Instrumented tests (need an emulator or device with KVM/USB debugging):
+  `./gradlew connectedDebugAndroidTest` — covers the Room DAO
+  (`PlantDaoTest`) and the add-plant UI flow (`PlantListUiTest`)
